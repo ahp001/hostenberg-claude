@@ -1,0 +1,19 @@
+{
+  "name": "hostenberg",
+  "owner": {
+    "name": "Hostenberg",
+    "url": "https://www.hostenberg.de"
+  },
+  "metadata": {
+    "description": "Hostenberg für Claude Code: Web-Apps auf Servern in Deutschland online bringen."
+  },
+  "plugins": [
+    {
+      "name": "hostenberg",
+      "source": "./plugins/hostenberg",
+      "description": "Connector und Anleitung für Hostenberg – Hosting in Deutschland, bedienbar aus Claude. Deploy, Datenbank, Domains, Umzug von Railway/Vercel/Heroku.",
+      "category": "deployment",
+      "homepage": "https://www.hostenberg.de"
+    }
+  ]
+}

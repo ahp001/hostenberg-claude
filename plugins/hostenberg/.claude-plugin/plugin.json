@@ -1,0 +1,11 @@
+{
+  "name": "hostenberg",
+  "version": "0.1.0",
+  "description": "Hostenberg – Hosting für Web-Apps auf Servern in Deutschland, bedienbar aus Claude. Bringt den Connector (Anmeldung im Browser) und eine Anleitung mit.",
+  "author": {
+    "name": "Hostenberg",
+    "url": "https://www.hostenberg.de"
+  },
+  "homepage": "https://www.hostenberg.de",
+  "keywords": ["hosting", "deploy", "germany", "dsgvo", "paas", "railway-alternative"]
+}

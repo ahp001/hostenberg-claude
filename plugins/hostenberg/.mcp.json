@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "hostenberg": {
+      "type": "http",
+      "url": "https://app.hostenberg.de/mcp"
+    }
+  }
+}
