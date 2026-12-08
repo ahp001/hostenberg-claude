@@ -26,7 +26,13 @@ Ausführliche, immer aktuelle Doku: https://app.hostenberg.de/llms.txt – bei U
 ## Ablauf „bring das online“
 
 1. `start` – Stand des Kontos und Verhaltensregeln holen.
-2. Code liegt auf GitHub? `github_connection_status`, dann `create_project` mit `repository`.
+2. Code liegt auf GitHub? `github_connection_status` mit `repository`, dann `create_project` mit `repository`.
+   **GitHub-Freigabe:** Hostenberg braucht Lesezugriff auf das Repository, damit es bei jedem Push
+   automatisch neu baut (wie bei Railway) – einmal pro Repository. Fehlt sie, liefern die Werkzeuge
+   `freigabe_url` und `satz_fuer_nutzer`: dem Nutzer genau diesen Link und Satz nennen, dann
+   `github_connection_status` mit `repository` und `wait_seconds: 120` aufrufen und ohne Rückfrage
+   weitermachen, sobald er gespeichert hat. Will er GitHub nicht freigeben: `upload_code` (dann baut ein
+   `git push` nicht automatisch).
    Sonst `create_project` ohne Repository und `upload_code` (liefert einen fertigen Befehl, der den
    Ordner hochlädt – `.env` und Schlüssel werden dabei ausgelassen).
 3. Braucht die App eine Datenbank: `create_database` (setzt `DATABASE_URL`). Speichert sie Dateien:
@@ -55,6 +61,32 @@ vercel env pull .env.vercel && npx hostenberg vars import <projekt> --file .env.
   `${{Postgres.DATABASE_URL}}` umstellen, nachdem die Daten umgezogen sind. Railway-Verweise wie
   `${{Postgres.DATABASE_URL}}` oder `${{NAME}}` funktionieren unverändert.
 - Mehrere Dienste eines Railway-Projekts: `create_service` im selben Projekt, ansprechen als `projekt/dienst`.
+
+### Daten mitnehmen (Datenbank, Bucket)
+
+Reihenfolge: Bestand lesen (Dienste, Variablen, PostgreSQL-Version, Buckets, Volumes, Domains) → Projekt und
+Dienste anlegen → Variablen per Pipe → `create_database` (gleiche oder neuere Version, Standard 18) → App einmal
+leer deployen → Daten holen → Zeilenzahlen mit der Quelle vergleichen → testen → `add_domain` → alten Anbieter
+nur anhalten, nicht löschen. Hintergrundaufgaben (Mails, Abbuchungen) erst nach dem Umschalten der Domain
+einschalten – sonst laufen sie doppelt.
+
+```sh
+# Datenbank direkt per Pipe (kein Dump auf der Platte):
+railway ssh --service Postgres -- pg_dump -Fc -U postgres railway | npx hostenberg db import <projekt>
+# App legt ihr Schema selbst an (Migrationen, eigene Rollen/RLS): erst deployen, dann nur Daten laden
+pg_dump -Fc "$ALTE_URL" | npx hostenberg db import <projekt> --mode data_only
+
+# Bucket: Zugangsdaten der Quelle per Pipe als IMPORT_S3_* setzen, dann import_bucket aufrufen
+railway variables --service <bucket> --kv | npx hostenberg vars import <projekt> --only ACCESS_KEY_ID,SECRET_ACCESS_KEY --prefix IMPORT_S3_
+```
+
+- `import_database` liefert denselben Befehl und ein Ticket; Ergebnis (Zeilen je Tabelle) mit `get_import`.
+  Vorher wird automatisch gesichert. `data_only` leert alle Tabellen und lädt in einer Transaktion – bei
+  Fehler bleibt alles, wie es war.
+- `import_bucket` (Railway: Endpoint `https://t3.storageapi.dev`, `url_style: virtual-host`) kopiert im
+  Hintergrund, überspringt Gleiches beim zweiten Lauf und löscht danach `IMPORT_S3_*`. Kurz vor dem
+  Umschalten noch einmal laufen lassen.
+- Ein Dump aus PostgreSQL 18 geht nicht in eine 17er-Datenbank.
 
 ## Grenzen (offen sagen)
 
